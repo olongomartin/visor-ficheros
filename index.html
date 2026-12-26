@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Visor de ficheros</title>
+<meta name="description" content="Lector de PDF, Word, EPUB y otros ficheros que funciona sin internet."><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#13233f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Visor"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Visor de ficheros</h1></header>
+<main id="shelf"></main>
+<input id="pick" type="file" multiple hidden>
+<div id="reader" role="region" aria-label="Lector" hidden></div>
+<dialog id="out" aria-label="Exportar la biblioteca"></dialog>
+<div id="busy" role="status" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="drop" aria-hidden="true" hidden><b>Suelta aquí los ficheros</b></div>
+<script defer src="read.js"></script><script defer src="ocr.js"></script><script defer src="library.js"></script><script defer src="phone.js"></script><script defer src="app.js"></script>
+</body></html>
