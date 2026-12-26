@@ -1,6 +1,6 @@
 {
 const $ = s => document.querySelector(s), root = document.documentElement, el = $('#reader'), WIDE = matchMedia('(min-width:900px)'), TOUCH = matchMedia('(pointer:coarse)'), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const mark = Object.fromEntries(Object.entries({ left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', set: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 5.500v5M9 13.500v5', list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', x: 'M6 6l12 12M18 6L6 18', out: 'M12 15V4M7.500 8.500L12 4l4.500 4.500M5 13v6h14v-6', flag: 'M7 4h10v16l-5-4-5 4z', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', plus: 'M12 5v14M5 12h14', dots: 'M5 12h.01M12 12h.01M19 12h.01', find: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20', ok: 'M5 12.500l4.500 4.500L19 7.500', book: 'M12 6.500C10 5 7 4.500 4 4.500v13c3 0 6 .5 8 2 2-1.500 5-2 8-2v-13c-3 0-6 .5-8 2zM12 6.500v13', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400', moon: 'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z' }).map(([k, d]) => [k, `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`]));
+const mark = Object.fromEntries(Object.entries({ left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', set: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 5.500v5M9 13.500v5', list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', x: 'M6 6l12 12M18 6L6 18', out: 'M12 15V4M7.500 8.500L12 4l4.500 4.500M5 13v6h14v-6', flag: 'M7 4h10v16l-5-4-5 4z', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', plus: 'M12 5v14M5 12h14', pen: 'M5 19l1-4L16.500 4.500l3 3L9 18zM14 7l3 3', down: 'M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19h14', dots: 'M5 12h.01M12 12h.01M19 12h.01', find: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20', ok: 'M5 12.500l4.500 4.500L19 7.500', book: 'M12 6.500C10 5 7 4.500 4 4.500v13c3 0 6 .5 8 2 2-1.500 5-2 8-2v-13c-3 0-6 .5-8 2zM12 6.500v13', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400', moon: 'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z' }).map(([k, d]) => [k, `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`]));
 
 // ---------- Small messages ----------
 let toastWait; function toast(text, label, act) { const t = $('#toast'); t.innerHTML = `<span>${esc(text)}</span>${label ? `<button>${esc(label)}</button>` : ''}`; if (label) t.querySelector('button').onclick = () => { t.hidden = true; act(); }; t.hidden = false; clearTimeout(toastWait); toastWait = setTimeout(() => { t.hidden = true; }, label ? 8000 : 5000); }
@@ -34,15 +34,22 @@ const coverOf = f => f.thumb ? `<img ${f.wide ? 'class="lie"' : ''} src="${esc(f
 const ORDER = { recent: ['Recientes', (a, b) => b.opened - a.opened], name: ['Título', (a, b) => a.name.localeCompare(b.name, 'es', { numeric: true })], kind: ['Tipo', (a, b) => KIND(a).localeCompare(KIND(b), 'es') || a.name.localeCompare(b.name, 'es', { numeric: true })] };
 let order = 'recent'; try { order = localStorage.getItem('visor-orden') || order; } catch { /* the usual order */ } if (!ORDER[order]) order = 'recent';
 const progress = f => f.done >= 100 ? 'Leído' : f.done ? `${+f.done} %` : 'Sin empezar';
+const NONE = '\u0000', catsOf = () => [...new Set(FILES.map(f => f.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true })); let cat = '', page = 'mine';       // cat: '' all of them, NONE those without category
+const card = f => `<li class="file"><button class="go" data-a="read" data-id="${f.id}" aria-label="Leer ${esc(nameOf(f))}"><span class="cover">${coverOf(f)}<span class="kind">${esc(KIND(f))}</span>${f.done ? `<span class="track"><i style="width:${+f.done}%"></i></span>` : ''}</span></button><div class="cap"><span><b>${esc(nameOf(f))}</b><small>${f.temp ? 'Solo hasta que cierres' : progress(f)}</small></span><button class="rbtn" data-a="menu" data-id="${f.id}" aria-label="Opciones de ${esc(f.name)}">${mark.dots}</button></div></li>`;
+const chip = (on, t, d, n) => `<button ${d} aria-pressed="${on}">${esc(t)}${n == null ? '' : ` <small>${n}</small>`}</button>`;
 function shelf() {
-  const s = $('#shelf'), w = plain(filter.trim()), fs = [...FILES].filter(f => !w || plain(f.name + ' ' + KIND(f)).includes(w)).sort(ORDER[order][1]), now = w ? null : [...FILES].sort(ORDER.recent[1]).find(f => f.done && f.done < 100);
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-current', b.dataset.a === page ? 'page' : 'false'); root.classList.toggle('bare', page === 'free' || !FILES.some(f => f.done && f.done < 100)); if (page === 'free') return freeShelf();
+  const cats = catsOf(), loose = FILES.filter(f => !f.cat).length; if (cat && !(cat === NONE ? loose && cats.length : cats.includes(cat))) cat = '';
+  const s = $('#shelf'), w = plain(filter.trim()), fs = [...FILES].filter(f => (!w || plain(f.name + ' ' + KIND(f) + ' ' + (f.cat || '')).includes(w)) && (!cat || (cat === NONE ? !f.cat : f.cat === cat))).sort(ORDER[order][1]), now = w || cat ? null : [...FILES].sort(ORDER.recent[1]).find(f => f.done && f.done < 100);
+  const groups = !cats.length || w ? [['', fs]] : (cat ? [cat] : [...cats, NONE]).map(c => [c, fs.filter(f => c === NONE ? !f.cat : f.cat === c)]).filter(g => g[1].length), y = s.querySelector('.cats')?.scrollLeft || 0;
   s.innerHTML = FILES.length ? `${now ? `<section class="now" aria-label="Seguir leyendo"><button class="go" data-a="read" data-id="${now.id}"><span class="cover">${coverOf(now)}</span><span class="what"><small>Seguir leyendo</small><b>${esc(nameOf(now))}</b><span class="track"><i style="width:${+now.done}%"></i></span><small>${progress(now)} leído</small><span class="on">${mark.book}Continuar</span></span></button></section>` : ''}
   <div class="open"><h2>Biblioteca</h2><button class="main" data-a="pick">${mark.plus}Importar</button><button class="exp" data-a="export">${mark.out}Exportar</button></div>
-  ${FILES.length > 3 ? `<div class="sift"><label class="seek">${mark.find}<input type="search" id="find" aria-label="Buscar en la biblioteca" placeholder="Buscar" value="${esc(filter)}" autocomplete="off"></label><select id="order" aria-label="Ordenar por">${Object.entries(ORDER).map(([k, [t]]) => `<option value="${k}" ${k === order ? 'selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}${fs.length ? '' : '<p>Ningún documento con ese nombre.</p>'}
-  <ul class="grid">${fs.map(f => `<li class="file"><button class="go" data-a="read" data-id="${f.id}" aria-label="Leer ${esc(nameOf(f))}"><span class="cover">${coverOf(f)}<span class="kind">${esc(KIND(f))}</span>${f.done ? `<span class="track"><i style="width:${+f.done}%"></i></span>` : ''}</span></button><div class="cap"><span><b>${esc(nameOf(f))}</b><small>${f.temp ? 'Solo hasta que cierres' : progress(f)}</small></span><button class="rbtn" data-a="menu" data-id="${f.id}" aria-label="Opciones de ${esc(f.name)}">${mark.dots}</button></div></li>`).join('')}</ul>
+  ${FILES.length > 3 ? `<div class="sift"><label class="seek">${mark.find}<input type="search" id="find" aria-label="Buscar en la biblioteca" placeholder="Buscar" value="${esc(filter)}" autocomplete="off"></label><select id="order" aria-label="Ordenar por">${Object.entries(ORDER).map(([k, [t]]) => `<option value="${k}" ${k === order ? 'selected' : ''}>${t}</option>`).join('')}</select></div>` : ''}
+  <div class="cats" role="group" aria-label="Categorías">${cats.length ? chip(!cat, 'Todos', 'data-a="cat" data-id=""', FILES.length) + cats.map(c => chip(cat === c, c, `data-a="cat" data-id="${esc(c)}"`, FILES.filter(f => f.cat === c).length)).join('') + (loose ? chip(cat === NONE, 'Sin categoría', 'data-a="cat" data-id="-none-"', loose) : '') : ''}<button class="more" data-a="newcat">${mark.plus}${cats.length ? 'Categoría' : 'Crear categoría'}</button></div>${fs.length ? '' : '<p>Ningún documento con ese nombre.</p>'}
+  ${groups.map(([c, l]) => `<section class="group">${c ? `<div class="ghead"><h3>${c === NONE ? 'Sin categoría' : esc(c)}</h3>${c === NONE ? '' : `<button class="rbtn" data-a="editcat" data-id="${esc(c)}" aria-label="Cambiar la categoría ${esc(c)}">${mark.pen}</button>`}</div>` : ''}<ul class="grid">${l.map(card).join('')}</ul></section>`).join('')}
   <footer class="soft"><p>${FILES.length} ${FILES.length === 1 ? 'documento' : 'documentos'}, ${sizeOf(FILES.reduce((n, f) => n + f.size, 0))}. Se guardan solo en este dispositivo: exporta la biblioteca para tener copia.</p><p id="net" role="status"></p></footer>`
   : `<div class="empty"><svg class="pile" viewBox="0 0 300 210" aria-hidden="true"><path d="M20 186h260" stroke="#d2a63a" stroke-width="6" stroke-linecap="round"/><g transform="rotate(-9 90 110)"><path fill="#8a1c3a" d="M44 44h84a6 6 0 0 1 6 6v132H44z"/><path fill="#6d1230" d="M44 44h12v138H44z"/><path stroke="#f0cf7c" stroke-width="4" d="M72 74h46M72 86h32"/></g><g transform="rotate(8 215 110)"><path fill="#2b4682" d="M172 50h84v132h-90V56a6 6 0 0 1 6-6z"/><path fill="#1c3263" d="M244 50h12v132h-12z"/><circle cx="206" cy="104" r="17" fill="#d2a63a"/></g><path fill="#fff" stroke="#b3bccb" stroke-width="2" d="M96 24h82l28 28v132H96z"/><path fill="#dde2ea" stroke="#b3bccb" stroke-width="2" d="M178 24v28h28z"/><path stroke="#16294f" stroke-width="6" stroke-linecap="round" d="M114 70h52"/><path stroke="#a9b3c6" stroke-width="4" stroke-linecap="round" d="M114 92h74M114 106h74M114 120h66M114 134h74M114 148h48"/></svg>
-  <h2>Crea tu biblioteca</h2><button class="main" data-a="pick">Importar ficheros</button><p class="soft">${KINDLIST}. Se guardan solo en este dispositivo y no se envían a ningún sitio. También puedes traer aquí una biblioteca exportada.</p><p id="net" class="soft" role="status"></p></div>`; netLine();
+  <h2>Crea tu biblioteca</h2><div class="two"><button class="main" data-a="pick">Importar ficheros</button><button data-a="free">Ver libros gratis</button></div><p class="soft">${KINDLIST}. Se guardan solo en este dispositivo y no se envían a ningún sitio. También puedes traer aquí una biblioteca exportada.</p><p id="net" class="soft" role="status"></p></div>`; netLine(); if (y) s.querySelector('.cats').scrollLeft = y;
 }
 // ---------- Without internet: the installed copy says when everything it needs is on the device ----------
 let net = ''; const HOME = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
@@ -59,27 +66,67 @@ async function settleIn() {
   try { await navigator.storage?.persist?.(); } catch { /* the browser decides */ }
 }
 // ---------- What can be done with one document ----------
-const menu = $('#menu'); function openMenu(id) {
-  const f = FILES.find(f => f.id === id); if (!f) return; menu.innerHTML = `<div class="top"><span class="cover">${coverOf(f)}</span><div><h2>${esc(nameOf(f))}</h2><p class="soft">${esc(KIND(f))}, ${sizeOf(f.size)}<br>${progress(f)}${f.done && f.done < 100 ? ' leído' : ''}</p></div><button class="rbtn" data-a="end" aria-label="Cerrar">${mark.x}</button></div><div class="acting">${[['read', 'book', 'Leer'], ['export', 'out', 'Exportar'], ['del', 'bin', 'Quitar de la biblioteca']].map(([a, i, t]) => `<button data-a="${a}" data-id="${f.id}">${mark[i]}${t}</button>`).join('')}</div>`; menu.showModal();
+const menu = $('#menu'), shutTop = '<button class="rbtn" data-a="end" aria-label="Cerrar">' + mark.x + '</button>'; function openMenu(id) {
+  const f = FILES.find(f => f.id === id); if (!f) return; const cats = catsOf(); menu.innerHTML = `<div class="top"><span class="cover">${coverOf(f)}</span><div><h2>${esc(nameOf(f))}</h2><p class="soft">${esc(KIND(f))}, ${sizeOf(f.size)}<br>${progress(f)}${f.done && f.done < 100 ? ' leído' : ''}</p></div>${shutTop}</div>
+  <form class="put" data-id="${f.id}"><b>Categoría</b><div class="cats wrap">${cats.map(c => chip(f.cat === c, c, `type="button" data-c="put" data-v="${esc(c)}"`)).join('')}${f.cat ? '<button type="button" data-c="put" data-v="">Ninguna</button>' : ''}</div><div class="line"><input type="text" id="m-cat" maxlength="40" placeholder="Nueva categoría" aria-label="Nueva categoría" autocomplete="off"><button>Añadir</button></div></form>
+  <div class="acting">${[['read', 'book', 'Leer'], ['export', 'out', 'Exportar'], ['del', 'bin', 'Quitar de la biblioteca']].map(([a, i, t]) => `<button data-a="${a}" data-id="${f.id}">${mark[i]}${t}</button>`).join('')}</div>`; if (!menu.open) menu.showModal();
+}
+// ---------- Categories: one per document, kept with it ----------
+const tidy = t => t.replace(/\s+/g, ' ').trim().slice(0, 40), sameCat = t => catsOf().find(c => plain(c) === plain(t)) || t;
+const setCat = (f, c) => { if ((f.cat || '') === c) return; if (c) f.cat = c; else delete f.cat; saveMeta(f); };
+function editCat(name = '') {
+  const fs = [...FILES].sort(ORDER.name[1]); menu.innerHTML = `<div class="top"><div><h2>${name ? 'Cambiar categoría' : 'Nueva categoría'}</h2></div>${shutTop}</div><form class="cated" data-old="${esc(name)}"><label class="nm">Nombre<input type="text" id="c-name" maxlength="40" value="${esc(name)}" placeholder="Novela, Trabajo, Para el cole…" autocomplete="off" required></label><b>Documentos</b><ul class="check">${fs.map(f => `<li><label class="tick"><input type="checkbox" value="${f.id}" ${name && f.cat === name ? 'checked' : ''}><span>${esc(nameOf(f))}${f.cat && f.cat !== name ? `<small>Ahora en ${esc(f.cat)}</small>` : ''}</span></label></li>`).join('')}</ul><p class="said" role="status"></p><div class="acts">${name ? '<button type="button" data-c="drop">Eliminar categoría</button>' : ''}<button class="main">Guardar</button></div></form>`; menu.showModal(); if (!name && !TOUCH.matches) $('#c-name').focus();
+}
+menu.addEventListener('submit', ev => {
+  ev.preventDefault(); const t = ev.target; if (t.matches('.put')) { const c = tidy($('#m-cat').value); if (c) putCat(t.dataset.id, sameCat(c)); return; }
+  const old = t.dataset.old, name = tidy($('#c-name').value), on = new Set([...t.querySelectorAll(':checked')].map(i => i.value)), c = plain(name) === plain(old) ? name : sameCat(name); if (!name) return; if (!on.size) { t.querySelector('.said').textContent = 'Elige al menos un documento.'; return; }
+  for (const f of FILES) if (on.has(f.id)) setCat(f, c); else if (old && f.cat === old) setCat(f, c !== old && c !== name ? f.cat : ''); if (cat === old && cat) cat = c; menu.close(); shelf();
+});
+const putCat = (id, c) => { const f = FILES.find(f => f.id === id); setCat(f, c); shelf(); openMenu(id); };
+menu.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-c]'); if (!b) return; if (b.dataset.c === 'put') return putCat(b.closest('form').dataset.id, b.dataset.v);
+  const old = b.closest('form').dataset.old, had = FILES.filter(f => f.cat === old); for (const f of had) setCat(f, ''); menu.close(); shelf(); toast(`Categoría eliminada: ${old}. Los documentos siguen aquí.`, 'Deshacer', () => { for (const f of had) if (FILES.includes(f)) setCat(f, old); shelf(); });
+});
+// ---------- Free books: a list that comes with the app; each book is fetched only when it is asked for ----------
+let look = { q: '', lang: '', kind: '' }; const getting = new Map(), fileOf = b => `${b.title.replace(/[/:]/g, ' ')} - ${b.by}.epub`, mineOf = b => FILES.find(f => f.free === b.id || f.name === fileOf(b));
+const freeAct = b => { const m = mineOf(b), g = getting.get(b.id); return g != null ? `<button disabled><span role="status">${g ? g + ' %' : 'Bajando…'}</span></button>` : m ? `<button class="main" data-a="read" data-id="${m.id}">${mark.book}Leer</button>` : `<button data-a="get" data-id="${b.id}" aria-label="Descargar ${esc(b.title)}">${mark.down}Descargar</button>`; };
+function freeList() {
+  const w = plain(look.q.trim()), l = FREE.filter(b => (!w || plain(`${b.title} ${b.by} ${b.kind}`).includes(w)) && (!look.lang || b.lang === look.lang) && (!look.kind || b.kind === look.kind)), kinds = [...new Set(l.map(b => b.kind))];
+  $('#gratis').innerHTML = l.length ? kinds.map(k => `<section class="group"><div class="ghead"><h3>${esc(k)}</h3></div><ul class="books">${l.filter(b => b.kind === k).map(b => `<li><span class="cover">${coverOf({ name: b.title + '.epub' })}</span><div><b>${esc(b.title)}</b><small>${esc(b.by)}, ${esc(/^\d/.test(b.year) ? b.year : b.year[0].toLowerCase() + b.year.slice(1))}</small><p>${esc(b.about)}</p><div class="foot"><span data-get="${b.id}">${freeAct(b)}</span><small>${b.lang === 'es' ? 'Español' : 'Inglés'}, unas ${b.pages} páginas, ${sizeOf(b.size)}</small></div></div></li>`).join('')}</ul></section>`).join('') : '<p>Ningún libro con ese nombre en esta lista.</p>';
+}
+function freeShelf() {
+  $('#shelf').innerHTML = `<div class="open"><h2>Libros gratis</h2></div><p class="soft">${FREE.length} clásicos libres de derechos. Descarga los que quieras: pasan a tu biblioteca y se leen sin internet.</p>
+  <div class="sift"><label class="seek">${mark.find}<input type="search" id="f-find" aria-label="Buscar libros gratis" placeholder="Título o autor" value="${esc(look.q)}" autocomplete="off"></label><select id="f-lang" aria-label="Idioma">${[['', 'Idiomas'], ['es', 'Español'], ['en', 'Inglés']].map(([v, t]) => `<option value="${v}" ${v === look.lang ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  <div class="cats" role="group" aria-label="Género">${['', ...new Set(FREE.map(b => b.kind))].map(k => chip(look.kind === k, k || 'Todos', `data-a="kind" data-id="${esc(k)}"`)).join('')}</div><div id="gratis"></div>
+  <footer class="soft"><p>Los textos son de <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project Gutenberg</a>, sin cambios y con su licencia dentro. Son libres en España porque sus autores, traductores y editores murieron en 1945 o antes. En otros países puede ser distinto.</p></footer>`; freeList();
+}
+async function getFree(id) {
+  const b = FREE.find(b => b.id === id); if (!b || getting.has(id) || mineOf(b)) return; const paint = () => { const s = document.querySelector(`[data-get="${id}"]`); if (s) s.innerHTML = freeAct(b); }; getting.set(id, 0); paint();
+  try {
+    const r = await fetch(`free/${id}.epub`); if (!r.ok) throw new Error('HTTP ' + r.status); const bits = []; let n = 0; if (r.body?.getReader) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); n += value.length; const p = Math.min(99, Math.floor(100 * n / b.size)); if (p !== getting.get(id)) { getting.set(id, p); paint(); } } } else bits.push(await r.arrayBuffer());
+    const buf = await new Blob(bits).arrayBuffer(); if (buf.byteLength !== b.size) throw new Error('size ' + buf.byteLength); const m = await bring(fileOf(b), buf, { free: id, cat: sameCat(b.kind) }); toast(m.temp ? `${b.title} se ha abierto, pero no cabe en este dispositivo: solo dura hasta que cierres.` : `${b.title} ya está en tu biblioteca.`, 'Leer', () => { location.hash = 'doc-' + m.id; });
+  } catch (e) { console.error(e); toast('No se ha podido descargar. Comprueba que tienes internet y prueba otra vez.'); } finally { getting.delete(id); if (page === 'free') paint(); else shelf(); }
 }
 let filter = '';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 async function add(list) {
   const files = [...list]; if (!files.length) return; let last = null, bad = [], good = 0, note = '';
   for (const [i, f] of files.entries()) {
-    busy(files.length > 1 ? `Abriendo ${i + 1} de ${files.length}…` : 'Abriendo…'); let doc;
+    busy(files.length > 1 ? `Abriendo ${i + 1} de ${files.length}…` : 'Abriendo…');
     try {
       const buf = await f.arrayBuffer();
       if (/\.json$/i.test(f.name)) { const L = parseLibrary(decode(buf)); if (L) { const r = await restore(L); note = r; good++; last = null; continue; } }
       const old = FILES.find(x => x.name === f.name && x.size === f.size); if (old) { last = old; good++; continue; }
-      doc = await readDoc(f.name, buf, again => { busy(''); return askPassword(f.name, again); });
-      const m = { id: uid(), name: f.name, ext: extOf(f.name, buf), size: f.size, added: Date.now(), opened: Date.now() + i, done: 0 };
-      await cover(m, doc); await keep(m, buf); FILES.push(m); last = m; good++;
-    } catch (e) { console.error(e); if (!(e instanceof Problem) || e.message) bad.push([f.name, e instanceof Problem ? e.message : 'No se ha podido abrir.']); } finally { doc?.close(); }
+      last = await bring(f.name, buf, { opened: Date.now() + i, ...(cat && cat !== NONE && page === 'mine' ? { cat } : {}) }); good++;
+    } catch (e) { console.error(e); if (!(e instanceof Problem) || e.message) bad.push([f.name, e instanceof Problem ? e.message : 'No se ha podido abrir.']); }
   }
   busy(''); shelf(); if (bad.length) toast(bad.length === 1 ? `${files.length > 1 ? bad[0][0] + ': ' : ''}${bad[0][1]}` : `${bad.length} ficheros no se han podido abrir: ${bad.map(b => b[0]).join(', ')}`);
   else if (note) toast(note);
   if (last && good === 1 && files.length === 1) location.hash = 'doc-' + last.id; try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch { /* the browser decides */ }
+}
+async function bring(name, buf, more) {
+  const doc = await readDoc(name, buf, again => { busy(''); return askPassword(name, again); });
+  try { const m = { id: uid(), name, ext: extOf(name, buf), size: buf.byteLength, added: Date.now(), opened: Date.now(), done: 0, ...more }; await cover(m, doc); await keep(m, buf); FILES.push(m); return m; } finally { doc.close(); }
 }
 async function cover(m, doc) {
   if (doc.pages) try { const { w } = doc.pages.size(0), c = document.createElement('canvas'); await doc.pages.draw(0, c, Math.min(4, 320 / w)); m.thumb = c.toDataURL('image/jpeg', .8); m.wide = c.width > c.height; c.width = 0; } catch (e) { console.error(e); }
@@ -89,7 +136,7 @@ async function cover(m, doc) {
 async function restore(L) {
   let n = 0, had = 0, bad = 0; for (const [i, d] of L.docs.entries()) {
     busy(`Importando ${i + 1} de ${L.docs.length}…`); let doc; if (FILES.some(f => f.name === d.file && f.size === d.size)) { had++; continue; }
-    try { const full = !!d.original, buf = full ? from64(d.original) : new TextEncoder().encode(JSON.stringify({ sections: d.sections })).buffer, m = { id: uid(), name: d.file, ext: full ? extOf(d.file, buf) : 'lib', kind: d.type, size: d.size || buf.byteLength, added: Date.now(), opened: Date.now() - i, done: 0, ...(full ? d.reading : { textOnly: true, srcPages: d.pages }) };
+    try { const full = !!d.original, buf = full ? from64(d.original) : new TextEncoder().encode(JSON.stringify({ sections: d.sections })).buffer, m = { id: uid(), name: d.file, ext: full ? extOf(d.file, buf) : 'lib', kind: d.type, size: d.size || buf.byteLength, added: Date.now(), opened: Date.now() - i, done: 0, ...(d.category ? { cat: sameCat(d.category) } : {}), ...(full ? d.reading : { textOnly: true, srcPages: d.pages }) };
       doc = await readDoc(d.file, buf, again => { busy(''); return askPassword(d.file, again); }, m.ext); await cover(m, doc); await keep(m, buf); if (full && d.ocr) await keepOcr(m, d.ocr); FILES.push(m); n++; } catch (e) { console.error(e); bad++; } finally { doc?.close(); }
   }
   return `${n} ${n === 1 ? 'documento importado' : 'documentos importados'}${had ? `, ${had} ya ${had === 1 ? 'estaba' : 'estaban'}` : ''}${bad ? `, ${bad} sin nada que leer` : ''}.`;
@@ -105,7 +152,7 @@ const own = { async save({ filename, data }) {
 if (alone) downloads = own; else (async () => { try { downloads = await window.claude?.use?.('downloads'); } catch (e) { console.error(e); } })();
 const libName = () => { try { return localStorage.getItem('visor-nombre') || 'Mi biblioteca'; } catch { return 'Mi biblioteca'; } };
 // one: only that document; without it, the whole library is ticked
-function startExport(one) { const list = () => [...FILES].filter(f => !one || f.id === one).sort((a, b) => b.opened - a.opened); X = { list, one, pick: new Set(list().map(f => f.id)), kind: one ? 'epub' : 'json', split: false, originals: false, name: libName(), docs: null, run: 0 }; drawExport(); if (!out.open) out.showModal(); }
+function startExport(one) { const inCat = !one && cat && page === 'mine' ? f => cat === NONE ? !f.cat : f.cat === cat : () => true, list = () => [...FILES].filter(f => !one || f.id === one).sort((a, b) => b.opened - a.opened); X = { list, one, pick: new Set(list().filter(inCat).map(f => f.id)), kind: one ? 'epub' : 'json', split: false, originals: false, name: libName(), docs: null, run: 0 }; drawExport(); if (!out.open) out.showModal(); }
 const chosen = () => X.list().filter(f => X.pick.has(f.id));
 function drawExport() {
   const fs = X.list(), n = X.pick.size, big = chosen().reduce((s, f) => s + f.size, 0), two = (k, l, o) => `<div class="chips" role="group" aria-label="${l}"><span>${l}</span>${o.map(([v, t]) => `<button data-x="set" data-k="${k}" data-v="${v}" aria-pressed="${String(X[k]) === v}">${t}</button>`).join('')}</div>`, top = t => `<div class="top"><h2>${t}</h2><button class="rbtn" data-x="end" aria-label="Cerrar">${mark.x}</button></div>`;
@@ -129,7 +176,7 @@ async function make() {
       const buf = await load(f); if (!buf) throw new Problem('El navegador ha borrado este fichero.'); doc = await readDoc(f.name, buf, again => askPassword(f.name, again, out), f.ext); if (!live()) return;
       const got = await textOf(f, doc, (a, b) => say(`${i + 1} de ${fs.length}: ${f.name}, página ${a} de ${b}`)), parts = got.x, part = got.ocr && got.ocr.pages.includes(null) ? got.ocr.pages.filter(Boolean).length : 0; if (!live()) return; const words = wordCountOf(parts), pics = picturesOf(parts), pages = doc.image ? 1 : doc.pages?.n || f.srcPages || 0, orig = x.kind === 'json' && x.originals && f.ext !== 'lib';
       const none = 'Son imágenes. Ábrelo y pulsa Texto para leerlo antes'; if (!parts.length && !orig) { D.push({ f, warn: none + '. No se exporta' }); continue; }
-      D.push({ f, warn: !parts.length ? none + '. Va solo el original' : part ? `Leídas ${part} de ${pages} páginas` : got.ocr ? 'Texto leído de imágenes: puede tener erratas' : words < pages * 15 ? 'Muy poco texto para sus páginas. Revísalo' : pics && !orig ? `${pics} ${pics === 1 ? 'imagen no incluida' : 'imágenes no incluidas'}` : '', d: { title: titleOf(f.name), file: f.name, type: KIND(f), size: f.size, ...(pages ? { pages } : {}), words, added: new Date(f.added).toISOString(), sections: sectionsOf(parts), ...(orig ? { reading: { place: f.place, marks: f.marks, done: f.done, view: f.view }, ...(got.ocr ? { ocr: got.ocr } : {}), original: await to64(buf) } : {}) } });
+      D.push({ f, warn: !parts.length ? none + '. Va solo el original' : part ? `Leídas ${part} de ${pages} páginas` : got.ocr ? 'Texto leído de imágenes: puede tener erratas' : words < pages * 15 ? 'Muy poco texto para sus páginas. Revísalo' : pics && !orig ? `${pics} ${pics === 1 ? 'imagen no incluida' : 'imágenes no incluidas'}` : '', d: { title: titleOf(f.name), file: f.name, type: KIND(f), size: f.size, ...(pages ? { pages } : {}), words, added: new Date(f.added).toISOString(), ...(f.cat ? { category: f.cat } : {}), sections: sectionsOf(parts), ...(orig ? { reading: { place: f.place, marks: f.marks, done: f.done, view: f.view }, ...(got.ocr ? { ocr: got.ocr } : {}), original: await to64(buf) } : {}) } });
     } catch (e) { console.error(e); D.push({ f, warn: e instanceof Problem && e.message ? e.message : 'No se ha podido leer' }); } finally { doc?.close(); }
   }
   const docs = D.map(d => d.d).filter(Boolean), one = docs.length === 1 && fs.length === 1 ? docs[0].title : x.name; if (docs.length) try { x.blob = x.kind === 'json' ? jsonFile(x.name, docs) : x.kind === 'epub' ? docs.length === 1 && x.list().length === 1 ? await epubOf(docs[0]) : await zipOf(docs, 'epub', epubOf) : x.split ? await zipOf(docs, 'md', docMd) : new Blob([allMd(x.name, docs)], { type: 'text/markdown' }); } catch (e) { console.error(e); toast('No hay memoria para tanto. Elige menos documentos o quita los originales.'); if (live()) drawExport(); return; }
@@ -339,7 +386,7 @@ function panel(which) {
   if (which === 'parts') fillList(); if (!TOUCH.matches) e.querySelector('input,button')?.focus({ preventScroll: true });
 }
 const shut = () => { if (R.panel) panel(R.panel); };
-const leave = () => { location.hash = ''; };
+const leave = () => { location.hash = page === 'free' ? 'gratis' : ''; };
 const DO = {
   flag, restart, mark: t => { const k = R.m.marks.find(k => k.at === +t.dataset.at); shut(); if (k) goMark(k); }, unmark: t => { R.m.marks = R.m.marks.filter(k => k.at !== +t.dataset.at); saveMeta(R.m); foot(); fillList(); },
   close: leave, export: () => { shut(); keepPlace(true); startExport(R.m.id); }, parts: () => panel('parts'), look: () => panel('look'), shut, prev: () => turn(-1), next: () => turn(1), nextpart: () => goPart(R.ch + 1), swap: () => swap(sheets() ? 'text' : 'page'),
@@ -402,16 +449,16 @@ for (const m of [matchMedia('(prefers-color-scheme:dark)')]) m.addEventListener(
 new MutationObserver(() => { if (R) { dress(); foot(); } }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
 // ---------- Start ----------
-const ADO = { pick: () => $('#pick').click(), export: startExport, read: id => { location.hash = 'doc-' + id; }, menu: openMenu, del: remove, end: () => {} };
-$('#shelf').addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) ADO[b.dataset.a](b.dataset.id); });
+const ADO = { pick: () => $('#pick').click(), export: startExport, read: id => { location.hash = 'doc-' + id; }, mine: () => { location.hash = ''; }, free: () => { location.hash = 'gratis'; }, get: getFree, kind: k => { look.kind = k; shelf(); }, cat: c => { cat = c === '-none-' ? NONE : c; shelf(); }, newcat: () => editCat(), editcat: editCat, menu: openMenu, del: remove, end: () => {} };
+for (const e of [$('#shelf'), $('.tabs')]) e.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) ADO[b.dataset.a](b.dataset.id); });
 menu.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b || ev.target === menu) menu.close(); if (b) ADO[b.dataset.a](b.dataset.id); });
-$('#shelf').addEventListener('change', ev => { if (ev.target.id !== 'order') return; order = ev.target.value; try { localStorage.setItem('visor-orden', order); } catch { /* only now */ } shelf(); $('#order').focus({ preventScroll: true }); });
-$('#shelf').addEventListener('input', ev => { if (ev.target.id !== 'find') return; filter = ev.target.value; const at = ev.target.selectionStart; shelf(); const i = $('#find'); i.focus(); i.setSelectionRange(at, at); });
+$('#shelf').addEventListener('change', ev => { if (ev.target.id === 'f-lang') { look.lang = ev.target.value; freeList(); return; } if (ev.target.id !== 'order') return; order = ev.target.value; try { localStorage.setItem('visor-orden', order); } catch { /* only now */ } shelf(); $('#order').focus({ preventScroll: true }); });
+$('#shelf').addEventListener('input', ev => { if (ev.target.id === 'f-find') { look.q = ev.target.value; freeList(); return; } if (ev.target.id !== 'find') return; filter = ev.target.value; const at = ev.target.selectionStart; shelf(); const i = $('#find'); i.focus(); i.setSelectionRange(at, at); });
 $('#pick').addEventListener('change', ev => { const fs = [...ev.target.files]; ev.target.value = ''; add(fs); });
 let over = 0; const hasFiles = ev => [...(ev.dataTransfer?.types || [])].includes('Files');
 addEventListener('dragenter', ev => { if (hasFiles(ev)) { over++; $('#drop').hidden = false; } }); addEventListener('dragleave', ev => { if (hasFiles(ev) && --over <= 0) { over = 0; $('#drop').hidden = true; } });
 addEventListener('dragover', ev => { if (hasFiles(ev)) ev.preventDefault(); }); addEventListener('drop', ev => { if (!hasFiles(ev)) return; ev.preventDefault(); over = 0; $('#drop').hidden = true; const fs = [...ev.dataTransfer.files]; if (R) location.hash = ''; add(fs); });
-function route() { const id = /^#doc-([a-z0-9]+)$/.exec(location.hash)?.[1], m = id && FILES.find(f => f.id === id); if (R?.m === m && m) return; closeFile(); if (m) openFile(m); }
+function route() { const id = /^#doc-([a-z0-9]+)$/.exec(location.hash)?.[1], m = id && FILES.find(f => f.id === id); if (R?.m === m && m) return; const to = m ? page : location.hash === '#gratis' ? 'free' : 'mine', other = to !== page; page = to; const was = !!R; closeFile(); if (m) openFile(m); else if (other || !was) { shelf(); if (other) scrollTo(0, 0); } }
 addEventListener('hashchange', route);
-(async () => { base = await openBase(); if (base) try { FILES = await ask(base.transaction('meta').objectStore('meta').getAll()); } catch (e) { console.error(e); } shelf(); route(); if (alone && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) settleIn(); })();
+(async () => { base = await openBase(); if (base) try { FILES = await ask(base.transaction('meta').objectStore('meta').getAll()); } catch (e) { console.error(e); } route(); if (page === 'mine') shelf(); if (alone && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) settleIn(); })();
 }
