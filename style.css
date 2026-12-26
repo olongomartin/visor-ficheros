@@ -99,3 +99,4 @@ dialog{width:min(560px,100vw);max-width:none;height:auto;max-height:calc(100% - 
 
 /* Reading pictures */
 progress{width:100%;height:10px;accent-color:light-dark(#8a1c3a,#f0a3b6)}.ask .chips{justify-content:flex-start}
+.ghead h3 small{font:400 14px/1 inherit;color:var(--soft);margin-left:4px}.rest{justify-self:start;min-height:44px}
