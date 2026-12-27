@@ -54,7 +54,7 @@ function shelf() {
 // ---------- Without internet: the installed copy says when everything it needs is on the device ----------
 let net = ''; const HOME = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
 function netLine() {
-  const p = tuning.querySelector('#net') || $('#net'); if (!p) return; const loose = alone && !HOME && /iPhone|iPad/.test(navigator.userAgent);
+  const p = tuning.querySelector('#net') || $('#net'); if (!p) return; const loose = alone && !HOME && (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));       // an iPad calls itself a Mac
   p.innerHTML = { '': '', wait: 'Guardando la app para usarla sin internet…', no: 'La app no se ha guardado entera. Ábrela otra vez con internet.', ok: `<span class="ready">${mark.ok}Lista para usar sin internet</span>` }[net] + (loose ? '<span class="tip">Para no perder tus libros, ábrela desde la pantalla de inicio: en Safari pulsa Compartir y Añadir a pantalla de inicio. Safari puede borrar lo guardado en una web que llevas días sin abrir.</span>' : '');
 }
 async function settleIn() {
