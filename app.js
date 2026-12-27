@@ -152,12 +152,12 @@ async function choose(C) {
   return picked ? restore(C, picked) : '';
 }
 async function restore(C, docs) {
-  let n = 0, bad = 0; const first = !FILES.length, had = C.docs.filter(d => hasIt(d.m)).length;
+  let n = 0, bad = 0; const start = Date.now(), first = !FILES.length, had = C.docs.filter(d => hasIt(d.m)).length;
   for (const [i, it] of docs.entries()) {
     busy(`Recuperando ${i + 1} de ${docs.length}…`); let doc; try {
-      if (it.d) { const d = it.d, full = !!d.original, buf = full ? from64(d.original) : new TextEncoder().encode(JSON.stringify({ sections: d.sections })).buffer, m = { id: uid(), name: d.file, ext: full ? extOf(d.file, buf) : 'lib', kind: d.type, size: d.size || buf.byteLength, added: Date.now(), opened: Date.now() - i, done: 0, ...(d.category ? { cat: sameCat(d.category) } : {}), ...(full ? d.reading : { textOnly: true, srcPages: d.pages }) };
+      if (it.d) { const d = it.d, full = !!d.original, buf = full ? from64(d.original) : new TextEncoder().encode(JSON.stringify({ sections: d.sections })).buffer, m = { id: uid(), name: d.file, ext: full ? extOf(d.file, buf) : 'lib', kind: d.type, size: d.size || buf.byteLength, added: Date.now(), opened: start - i, done: 0, ...(d.category ? { cat: sameCat(d.category) } : {}), ...(full ? d.reading : { textOnly: true, srcPages: d.pages }) };
         doc = await readDoc(d.file, buf, again => { busy(''); return askPassword(d.file, again); }, m.ext); await cover(m, doc); await keep(m, buf); if (full && d.ocr) await keepOcr(m, d.ocr); FILES.push(m); }
-      else { const buf = await it.get(), m = { id: uid(), ...it.m, size: it.m.size || buf.byteLength, added: it.m.added || Date.now(), opened: Date.now() - i, ...(it.m.cat ? { cat: sameCat(it.m.cat) } : {}) }; await keep(m, buf); if (it.ocr) await keepOcr(m, it.ocr); FILES.push(m); }
+      else { const buf = await it.get(), m = { id: uid(), ...it.m, size: it.m.size || buf.byteLength, added: it.m.added || Date.now(), opened: start - i, ...(it.m.cat ? { cat: sameCat(it.m.cat) } : {}) }; await keep(m, buf); if (it.ocr) await keepOcr(m, it.ocr); FILES.push(m); }
       n++;
     } catch (e) { console.error(e); bad++; } finally { doc?.close(); }
   }
