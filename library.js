@@ -29,7 +29,6 @@ const infoOf = d => [d.type, d.pages && `${d.pages} ${d.pages === 1 ? 'página' 
 const docMd = d => `# ${mdEsc(d.title)}\n\n*${mdEsc(d.file)} (${infoOf(d)})*\n\n${d.sections.map(s => (d.sections.length > 1 ? `## ${mdEsc(s.title)}\n\n` : '') + s.text).join('\n\n').trim()}\n`;
 const allMd = (name, docs) => docs.length === 1 ? docMd(docs[0]) : `# ${mdEsc(name)}\n\n${docs.map((d, i) => `${i + 1}. ${mdEsc(d.title)} (${infoOf(d)})`).join('\n')}\n\n${docs.map(d => '---\n\n' + docMd(d)).join('\n')}`;
 const safeName = s => s.replace(/[\\/:*?"<>|#%\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Biblioteca';
-const to64 = buf => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(new Blob([buf])); });
 const from64 = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 // Written one document at a time, so that a big library does not need one huge text in memory
 const jsonFile = (name, docs) => new Blob([`{\n"format": "${LIBRARY}",\n"version": 1,\n"name": ${JSON.stringify(name)},\n"exported": "${new Date().toISOString()}",\n"documents": [\n`, ...docs.flatMap((d, i) => [i ? ',\n' : '', JSON.stringify(d, null, 1)]), '\n]\n}\n'], { type: 'application/json' });

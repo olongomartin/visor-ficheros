@@ -3,14 +3,15 @@
 <meta name="description" content="Lector de PDF, Word, EPUB y otros ficheros que funciona sin internet."><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#13233f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Visor"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><div><h1>Visor de ficheros</h1></div><nav class="tabs" aria-label="Secciones" hidden><button data-a="mine">Mi biblioteca</button><button data-a="free">Libros gratis</button></nav></header>
+<header><div><h1>Visor de ficheros</h1><span class="tools"><button class="rbtn" id="gear" data-a="settings" aria-label="Ajustes"></button></span></div><nav class="tabs" aria-label="Secciones" hidden><button data-a="mine">Mi biblioteca</button><button data-a="free">Libros gratis</button></nav></header>
 <main id="shelf"></main>
 <input id="pick" type="file" multiple hidden>
 <div id="reader" role="region" aria-label="Lector" hidden></div>
 <dialog id="menu" aria-label="Opciones del documento"></dialog>
 <dialog id="out" aria-label="Exportar la biblioteca"></dialog>
+<dialog id="settings" aria-label="Ajustes"></dialog>
 <div id="busy" role="status" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="drop" aria-hidden="true" hidden><b>Suelta aquí los ficheros</b></div>
-<script defer src="read.js"></script><script defer src="ocr.js"></script><script defer src="library.js"></script><script defer src="free.js"></script><script defer src="phone.js"></script><script defer src="app.js"></script>
+<script defer src="read.js"></script><script defer src="ocr.js"></script><script defer src="library.js"></script><script defer src="backup.js"></script><script defer src="free.js"></script><script defer src="phone.js"></script><script defer src="app.js"></script>
 </body></html>
